@@ -24,6 +24,9 @@ jobs:
         node-version: '22.14.0'
     - name: Checkout
       uses: actions/checkout@v2
+    - name: Ensure README files match
+      run: |
+        diff ./README.md ./lib/README.md
     - name: Prepare demo-app
       run: |
         cd pizza-demo
