@@ -30,6 +30,10 @@ jobs:
       run: |
         cd lib
         npm ci
+    - name: Run lib unit tests
+      run: |
+        cd lib
+        npm test
     - name: Prepare root
       run: |
         npm ci
