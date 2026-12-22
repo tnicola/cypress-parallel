@@ -1,0 +1,79 @@
+name: publish
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Verify release target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/master" ]; then
+            echo "Error: Manual publish is only allowed from master (got $GITHUB_REF)"
+            exit 1
+          fi
+          if [ "$EVENT_NAME" = "release" ]; then
+            PKG_VERSION=$(node -p "require('./lib/package.json').version")
+            TAG_VERSION="${RELEASE_TAG#v}"
+            if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+              echo "Error: Release tag ($RELEASE_TAG) does not match lib/package.json version ($PKG_VERSION)"
+              exit 1
+            fi
+          fi
+
+      - name: Ensure npm CLI supports Staged Trusted Publishing (>= 11.15.0)
+        run: |
+          check_npm() {
+            node -e '
+              const [maj, min] = require("child_process")
+                .execSync("npm --version", { encoding: "utf8" })
+                .trim()
+                .split(".")
+                .map(Number);
+              process.exit(maj > 11 || (maj === 11 && min >= 15) ? 0 : 1);
+            '
+          }
+          npm --version
+          if ! check_npm; then
+            npm install -g npm@latest
+            npm --version
+            check_npm
+          fi
+
+      - name: Install lib dependencies
+        working-directory: lib
+        run: npm ci
+
+      - name: Run lib unit tests
+        working-directory: lib
+        run: npm test
+
+      - name: Preview package tarball
+        working-directory: lib
+        run: npm pack --dry-run
+
+      - name: Stage release on npm
+        working-directory: lib
+        run: npm stage publish --provenance --access public
