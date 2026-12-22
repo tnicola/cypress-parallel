@@ -26,10 +26,6 @@ jobs:
       with:
         node-version: '22.14.0'
         package-manager-cache: false
-    - name: Prepare demo-app
-      run: |
-        cd pizza-demo
-        npm ci
     - name: Prepare lib
       run: |
         cd lib
