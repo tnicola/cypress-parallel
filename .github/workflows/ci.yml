@@ -19,11 +19,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/setup-node@v2
+    - name: Checkout
+      uses: actions/checkout@v5
+    - name: Setup Node.js
+      uses: actions/setup-node@v5
       with:
         node-version: '22.14.0'
-    - name: Checkout
-      uses: actions/checkout@v2
+        package-manager-cache: false
     - name: Prepare demo-app
       run: |
         cd pizza-demo
