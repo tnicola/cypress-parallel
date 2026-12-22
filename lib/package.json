@@ -22,11 +22,23 @@
   "bin": {
     "cypress-parallel": "./cli.js"
   },
+  "engines": {
+    "node": "20 || >=22"
+  },
+  "files": [
+    "cli.js",
+    "json-stream.reporter.js",
+    "settings.js",
+    "shared-config.js",
+    "simple-spec.reporter.js",
+    "test-suites.js",
+    "thread.js",
+    "utility.js"
+  ],
   "dependencies": {
     "@colors/colors": "^1.5.0",
     "cli-table3": "^0.6.0",
     "cross-spawn": "^7.1.2",
-    "fs-extra": "^10.0.0",
     "glob": "^15.0.9",
     "glob-escape": "^0.0.2",
     "is-npm": "^5.0.0",

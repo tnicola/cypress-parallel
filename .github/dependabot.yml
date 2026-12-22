@@ -14,6 +14,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # cross-spawn v8+ and is-npm v6+ are pure ESM and break CommonJS require() in lib/
+      - dependency-name: "cross-spawn"
+        versions: [">= 8.0.0"]
+      - dependency-name: "is-npm"
+        versions: [">= 6.0.0"]
 
   # Root test harness (pizza-demo is intentionally omitted from routine version bumps)
   - package-ecosystem: "npm"
