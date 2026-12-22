@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-23
+
+### Changed
+- Added GitHub Actions Staged Trusted Publishing workflow (`publish.yml`) targeting the `AutoPublish` environment (#243).
+
+### Fixed
+- Write `multi-reporter-config.json` once before spawning worker threads instead of concurrently per thread.
+- Stop passing an empty-string argument (`''`) when invoking `yarn`.
+- Fix missing `-s` flag in the CLI usage error message (`cypress-parallel -s <cypress-script>`).
+
 ## [0.16.0] - 2026-12-22
 
 ### Added
@@ -30,5 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Previous published npm release.
 
-[Unreleased]: https://github.com/tnicola/cypress-parallel/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/tnicola/cypress-parallel/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/tnicola/cypress-parallel/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/tnicola/cypress-parallel/compare/0.15.0...v0.16.0
