@@ -30,9 +30,9 @@
   "homepage": "https://github.com/tnicola/cypress-parallel#readme",
   "dependencies": {
     "cypress": "^15.21.2",
-    "cypress-multi-reporters": "^2.0.5",
+    "cypress-multi-reporters": "^2.1.0",
     "cypress-parallel": "file:lib",
-    "is-npm": "6.0.0",
+    "is-npm": "6.1.0",
     "mocha-junit-reporter": "^2.2.1",
     "start-server-and-test": "^2.0.10"
   }
