@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pizza Demo</title>
+    <style>
+      body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #fafafa; color: #222; }
+      .app__nav { background: #2d3748; padding: 14px 24px; }
+      .app__nav a { color: #fff; text-decoration: none; font-weight: 600; }
+      main { max-width: 900px; margin: 24px auto; padding: 0 20px; }
+      .products__new { margin-bottom: 20px; }
+      .products__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+      pizza-item { display: block; }
+      .pizza-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; }
+      .pizza-item a { color: inherit; text-decoration: none; display: block; }
+      .pizza-form__input { width: 100%; max-width: 360px; padding: 8px 10px; font-size: 16px; border: 1px solid #cbd5e0; border-radius: 4px; }
+      .pizza-form__error { color: #c53030; margin-top: 6px; font-size: 14px; }
+      .pizza-toppings { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+      .pizza-toppings-item { padding: 6px 12px; border: 1px solid #cbd5e0; border-radius: 4px; cursor: pointer; background: #fff; user-select: none; }
+      .pizza-toppings-item.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+      .btn { padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; text-decoration: none; display: inline-block; }
+      .btn__ok { background: #38a169; color: #fff; }
+      .btn__warning { background: #e53e3e; color: #fff; margin-left: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="app__content">
+        <div class="app__nav">
+          <a href="/products" id="nav-products">Products</a>
+        </div>
+        <main class="app__container" id="app"></main>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const appEl = document.getElementById('app');
+        let pizzas = [];
+        let toppings = [];
+        let renderSeq = 0;
+
+        async function fetchPizzas() {
+          const res = await fetch('/api/pizzas');
+          pizzas = await res.json();
+          return pizzas;
+        }
+
+        async function fetchToppings() {
+          if (toppings.length > 0) return toppings;
+          const res = await fetch('/api/toppings');
+          toppings = await res.json();
+          return toppings;
+        }
+
+        function navigate(pathname) {
+          if (window.location.pathname !== pathname) {
+            window.history.pushState(null, '', pathname);
+          }
+          render();
+        }
+
+        document.getElementById('nav-products').addEventListener('click', (e) => {
+          e.preventDefault();
+          navigate('/products');
+        });
+
+        window.addEventListener('popstate', () => render());
+
+        function renderList(seq) {
+          appEl.innerHTML = '';
+
+          const products = document.createElement('div');
+          products.className = 'products';
+
+          const newWrap = document.createElement('div');
+          newWrap.className = 'products__new';
+          const newLink = document.createElement('a');
+          newLink.href = '/products/new';
+          newLink.className = 'btn btn__ok';
+          newLink.textContent = 'New Pizza';
+          newLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            navigate('/products/new');
+          });
+          newWrap.appendChild(newLink);
+          products.appendChild(newWrap);
+
+          const list = document.createElement('div');
+          list.className = 'products__list';
+          products.appendChild(list);
+          appEl.appendChild(products);
+
+          function populateItems() {
+            list.innerHTML = '';
+            for (const pizza of pizzas) {
+              const host = document.createElement('pizza-item');
+              const card = document.createElement('div');
+              card.className = 'pizza-item';
+
+              const link = document.createElement('a');
+              link.href = `/products/${pizza.id}`;
+              link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigate(`/products/${pizza.id}`);
+              });
+
+              const title = document.createElement('h4');
+              title.textContent = pizza.name;
+              link.appendChild(title);
+
+              const viewBtn = document.createElement('button');
+              viewBtn.type = 'button';
+              viewBtn.className = 'btn btn__ok';
+              viewBtn.textContent = 'View Pizza';
+              link.appendChild(viewBtn);
+
+              card.appendChild(link);
+              host.appendChild(card);
+              list.appendChild(host);
+            }
+          }
+
+          if (pizzas.length > 0) {
+            populateItems();
+          }
+
+          fetchPizzas().then(() => {
+            if (seq === renderSeq) {
+              populateItems();
+            }
+          });
+        }
+
+        function renderForm(pizzaId, seq) {
+          const isEdit = pizzaId !== null;
+          let currentPizza = isEdit ? pizzas.find((p) => p.id === pizzaId) || null : null;
+          let selectedToppings = currentPizza ? currentPizza.toppings.map((t) => ({ ...t })) : [];
+
+          appEl.innerHTML = '';
+          const wrap = document.createElement('div');
+          wrap.className = 'pizza-form';
+          const form = document.createElement('form');
+          form.addEventListener('submit', (e) => e.preventDefault());
+
+          const nameLabel = document.createElement('label');
+          const nameHeading = document.createElement('h4');
+          nameHeading.textContent = 'Pizza name';
+          nameLabel.appendChild(nameHeading);
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'pizza-form__input';
+          input.placeholder = 'e.g. Pepperoni';
+          input.value = currentPizza ? currentPizza.name : '';
+          nameLabel.appendChild(input);
+
+          let errorEl = null;
+          function showError(show) {
+            if (show && !errorEl) {
+              errorEl = document.createElement('div');
+              errorEl.className = 'pizza-form__error';
+              const p = document.createElement('p');
+              p.textContent = 'Pizza must have a name';
+              errorEl.appendChild(p);
+              nameLabel.appendChild(errorEl);
+            } else if (!show && errorEl) {
+              errorEl.remove();
+              errorEl = null;
+            }
+          }
+
+          function validateName() {
+            const empty = !input.value.trim();
+            showError(empty);
+            return !empty;
+          }
+
+          input.addEventListener('blur', validateName);
+          input.addEventListener('input', () => {
+            if (input.value.trim()) showError(false);
+          });
+          form.appendChild(nameLabel);
+
+          const toppingsWrap = document.createElement('div');
+          toppingsWrap.className = 'pizza-toppings';
+
+          function renderToppings() {
+            toppingsWrap.innerHTML = '';
+            for (const topping of toppings) {
+              const isSelected = selectedToppings.some((t) => t.id === topping.id);
+              const el = document.createElement('div');
+              el.className = isSelected ? 'pizza-toppings-item active' : 'pizza-toppings-item';
+              el.textContent = topping.name;
+              el.addEventListener('click', () => {
+                if (selectedToppings.some((t) => t.id === topping.id)) {
+                  selectedToppings = selectedToppings.filter((t) => t.id !== topping.id);
+                } else {
+                  selectedToppings = [...selectedToppings, { id: topping.id, name: topping.name }];
+                }
+                renderToppings();
+              });
+              toppingsWrap.appendChild(el);
+            }
+          }
+          renderToppings();
+          form.appendChild(toppingsWrap);
+
+          const actions = document.createElement('div');
+          actions.className = 'pizza-form__actions';
+          if (isEdit) {
+            const saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'btn btn__ok';
+            saveBtn.textContent = 'Save changes';
+            saveBtn.addEventListener('click', async () => {
+              if (!validateName() || !currentPizza) return;
+              const payload = {
+                id: currentPizza.id,
+                name: input.value.trim(),
+                toppings: selectedToppings
+              };
+              const res = await fetch(`/api/pizzas/${currentPizza.id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              if (res.ok) {
+                const updated = await res.json();
+                pizzas = pizzas.map((p) => (p.id === currentPizza.id ? updated : p));
+                navigate('/products');
+              }
+            });
+            actions.appendChild(saveBtn);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'btn btn__warning';
+            deleteBtn.textContent = 'Delete Pizza';
+            deleteBtn.addEventListener('click', async () => {
+              if (!currentPizza) return;
+              const res = await fetch(`/api/pizzas/${currentPizza.id}`, {
+                method: 'DELETE'
+              });
+              if (res.ok) {
+                pizzas = pizzas.filter((p) => p.id !== currentPizza.id);
+                navigate('/products');
+              }
+            });
+            actions.appendChild(deleteBtn);
+          } else {
+            const createBtn = document.createElement('button');
+            createBtn.type = 'button';
+            createBtn.className = 'btn btn__ok';
+            createBtn.textContent = 'Create Pizza';
+            createBtn.addEventListener('click', async () => {
+              if (!validateName()) return;
+              const payload = {
+                name: input.value.trim(),
+                toppings: selectedToppings
+              };
+              const res = await fetch('/api/pizzas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              if (res.ok) {
+                const created = await res.json();
+                pizzas = [...pizzas, created];
+                navigate(`/products/${created.id}`);
+              }
+            });
+            actions.appendChild(createBtn);
+          }
+
+          form.appendChild(actions);
+          wrap.appendChild(form);
+          appEl.appendChild(wrap);
+
+          Promise.all([
+            isEdit && !currentPizza ? fetchPizzas() : Promise.resolve(),
+            fetchToppings()
+          ]).then(() => {
+            if (seq !== renderSeq) return;
+            if (isEdit && !currentPizza) {
+              currentPizza = pizzas.find((p) => p.id === pizzaId) || null;
+              if (currentPizza) {
+                if (!input.value) input.value = currentPizza.name;
+                selectedToppings = currentPizza.toppings.map((t) => ({ ...t }));
+              }
+            }
+            renderToppings();
+          });
+        }
+
+        function render() {
+          const seq = ++renderSeq;
+          const pathname = window.location.pathname;
+          if (pathname === '/' || pathname === '') {
+            window.history.replaceState(null, '', '/products');
+            return renderList(seq);
+          }
+          if (pathname === '/products/new') {
+            return renderForm(null, seq);
+          }
+          const editMatch = pathname.match(/^\/products\/(\d+)$/);
+          if (editMatch) {
+            return renderForm(Number(editMatch[1]), seq);
+          }
+          return renderList(seq);
+        }
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

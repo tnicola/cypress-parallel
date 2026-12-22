@@ -1,46 +1,9 @@
 {
   "name": "pizza-demo",
-  "version": "0.0.0",
-  "scripts": {
-    "ng": "ng",
-    "serve": "ng serve --port 3000 --proxy-config proxy.conf.json",
-    "start": "npm run mock:server & npm run serve",
-    "build": "ng build",
-    "watch": "ng build --watch --configuration development",
-    "test": "ng test",
-    "mock:server": "json-server --watch db.json --port 4000"
-  },
+  "version": "1.0.0",
   "private": true,
-  "dependencies": {
-    "@angular/animations": "^16.2.12",
-    "@angular/common": "^16.2.12",
-    "@angular/compiler": "^16.2.12",
-    "@angular/core": "^16.2.12",
-    "@angular/forms": "^16.2.12",
-    "@angular/platform-browser": "^16.2.12",
-    "@angular/platform-browser-dynamic": "^16.2.12",
-    "@angular/router": "^16.2.12",
-    "@ngrx/effects": "^16.3.0",
-    "@ngrx/router-store": "^16.3.0",
-    "@ngrx/store": "^16.3.0",
-    "@ngrx/store-devtools": "^16.3.0",
-    "ngrx-store-freeze": "^0.2.4",
-    "rxjs": "~7.5.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.13.3"
-  },
-  "devDependencies": {
-    "@angular-devkit/build-angular": "^16.2.16",
-    "@angular/cli": "~16.2.16",
-    "@angular/compiler-cli": "^16.2.12",
-    "@types/jasmine": "~4.3.0",
-    "jasmine-core": "~4.5.0",
-    "json-server": "^0.17.1",
-    "karma": "~6.4.0",
-    "karma-chrome-launcher": "~3.1.0",
-    "karma-coverage": "~2.2.0",
-    "karma-jasmine": "~5.1.0",
-    "karma-jasmine-html-reporter": "~2.0.0",
-    "typescript": "~5.1.6"
+  "description": "Zero-dependency demo app for cypress-parallel e2e tests",
+  "scripts": {
+    "start": "node server.js"
   }
 }
