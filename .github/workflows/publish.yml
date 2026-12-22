@@ -43,20 +43,24 @@ jobs:
             fi
           fi
 
-      - name: Verify npm CLI supports Trusted Publishing
+      - name: Ensure npm CLI supports Staged Trusted Publishing (>= 11.15.0)
         run: |
+          check_npm() {
+            node -e '
+              const [maj, min] = require("child_process")
+                .execSync("npm --version", { encoding: "utf8" })
+                .trim()
+                .split(".")
+                .map(Number);
+              process.exit(maj > 11 || (maj === 11 && min >= 15) ? 0 : 1);
+            '
+          }
           npm --version
-          node -e '
-            const [maj, min, patch] = require("child_process")
-              .execSync("npm --version", { encoding: "utf8" })
-              .trim()
-              .split(".")
-              .map(Number);
-            if (maj < 11 || (maj === 11 && (min < 5 || (min === 5 && patch < 1)))) {
-              console.error("npm >= 11.5.1 is required for Trusted Publishing");
-              process.exit(1);
-            }
-          '
+          if ! check_npm; then
+            npm install -g npm@latest
+            npm --version
+            check_npm
+          fi
 
       - name: Install lib dependencies
         working-directory: lib
@@ -70,6 +74,6 @@ jobs:
         working-directory: lib
         run: npm pack --dry-run
 
-      - name: Publish to npm
+      - name: Stage release on npm
         working-directory: lib
-        run: npm publish --provenance --access public
+        run: npm stage publish --provenance --access public
