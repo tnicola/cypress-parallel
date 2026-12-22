@@ -11,7 +11,9 @@
       main { max-width: 900px; margin: 24px auto; padding: 0 20px; }
       .products__new { margin-bottom: 20px; }
       .products__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-      pizza-item.pizza-item { display: block; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; }
+      pizza-item { display: block; }
+      .pizza-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 16px; }
+      .pizza-item a { color: inherit; text-decoration: none; display: block; }
       .pizza-form__input { width: 100%; max-width: 360px; padding: 8px 10px; font-size: 16px; border: 1px solid #cbd5e0; border-radius: 4px; }
       .pizza-form__error { color: #c53030; margin-top: 6px; font-size: 14px; }
       .pizza-toppings { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
@@ -23,26 +25,33 @@
     </style>
   </head>
   <body>
-    <nav class="app__nav">
-      <a href="/products" id="nav-products">Products</a>
-    </nav>
-    <main id="app"></main>
+    <div class="app">
+      <div class="app__content">
+        <div class="app__nav">
+          <a href="/products" id="nav-products">Products</a>
+        </div>
+        <main class="app__container" id="app"></main>
+      </div>
+    </div>
 
     <script>
       (function () {
         const appEl = document.getElementById('app');
         let pizzas = [];
         let toppings = [];
-        let dataLoaded = false;
+        let renderSeq = 0;
 
-        async function loadData() {
-          const [pizzasRes, toppingsRes] = await Promise.all([
-            fetch('/api/pizzas'),
-            fetch('/api/toppings')
-          ]);
-          pizzas = await pizzasRes.json();
-          toppings = await toppingsRes.json();
-          dataLoaded = true;
+        async function fetchPizzas() {
+          const res = await fetch('/api/pizzas');
+          pizzas = await res.json();
+          return pizzas;
+        }
+
+        async function fetchToppings() {
+          if (toppings.length > 0) return toppings;
+          const res = await fetch('/api/toppings');
+          toppings = await res.json();
+          return toppings;
         }
 
         function navigate(pathname) {
@@ -59,8 +68,11 @@
 
         window.addEventListener('popstate', () => render());
 
-        function renderList() {
+        function renderList(seq) {
           appEl.innerHTML = '';
+
+          const products = document.createElement('div');
+          products.className = 'products';
 
           const newWrap = document.createElement('div');
           newWrap.className = 'products__new';
@@ -73,64 +85,103 @@
             navigate('/products/new');
           });
           newWrap.appendChild(newLink);
-          appEl.appendChild(newWrap);
+          products.appendChild(newWrap);
 
           const list = document.createElement('div');
           list.className = 'products__list';
-          for (const pizza of pizzas) {
-            const item = document.createElement('pizza-item');
-            item.className = 'pizza-item';
+          products.appendChild(list);
+          appEl.appendChild(products);
 
-            const title = document.createElement('h3');
-            title.textContent = pizza.name;
-            item.appendChild(title);
+          function populateItems() {
+            list.innerHTML = '';
+            for (const pizza of pizzas) {
+              const host = document.createElement('pizza-item');
+              const card = document.createElement('div');
+              card.className = 'pizza-item';
 
-            const viewBtn = document.createElement('button');
-            viewBtn.type = 'button';
-            viewBtn.className = 'btn btn__ok';
-            viewBtn.textContent = 'View Pizza';
-            viewBtn.addEventListener('click', () => navigate(`/products/${pizza.id}`));
-            item.appendChild(viewBtn);
+              const link = document.createElement('a');
+              link.href = `/products/${pizza.id}`;
+              link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigate(`/products/${pizza.id}`);
+              });
 
-            list.appendChild(item);
+              const title = document.createElement('h4');
+              title.textContent = pizza.name;
+              link.appendChild(title);
+
+              const viewBtn = document.createElement('button');
+              viewBtn.type = 'button';
+              viewBtn.className = 'btn btn__ok';
+              viewBtn.textContent = 'View Pizza';
+              link.appendChild(viewBtn);
+
+              card.appendChild(link);
+              host.appendChild(card);
+              list.appendChild(host);
+            }
           }
-          appEl.appendChild(list);
+
+          if (pizzas.length > 0) {
+            populateItems();
+          }
+
+          fetchPizzas().then(() => {
+            if (seq === renderSeq) {
+              populateItems();
+            }
+          });
         }
 
-        function renderForm(pizza) {
-          const isEdit = Boolean(pizza);
-          let selectedToppings = isEdit ? pizza.toppings.map((t) => ({ ...t })) : [];
+        function renderForm(pizzaId, seq) {
+          const isEdit = pizzaId !== null;
+          let currentPizza = isEdit ? pizzas.find((p) => p.id === pizzaId) || null : null;
+          let selectedToppings = currentPizza ? currentPizza.toppings.map((t) => ({ ...t })) : [];
 
           appEl.innerHTML = '';
+          const wrap = document.createElement('div');
+          wrap.className = 'pizza-form';
           const form = document.createElement('form');
-          form.className = 'pizza-form';
           form.addEventListener('submit', (e) => e.preventDefault());
+
+          const nameLabel = document.createElement('label');
+          const nameHeading = document.createElement('h4');
+          nameHeading.textContent = 'Pizza name';
+          nameLabel.appendChild(nameHeading);
 
           const input = document.createElement('input');
           input.type = 'text';
           input.className = 'pizza-form__input';
           input.placeholder = 'e.g. Pepperoni';
-          input.value = isEdit ? pizza.name : '';
-          form.appendChild(input);
+          input.value = currentPizza ? currentPizza.name : '';
+          nameLabel.appendChild(input);
 
-          const errorEl = document.createElement('div');
-          errorEl.className = 'pizza-form__error';
-          errorEl.style.display = 'none';
-          errorEl.textContent = 'Pizza must have a name';
-          form.appendChild(errorEl);
+          let errorEl = null;
+          function showError(show) {
+            if (show && !errorEl) {
+              errorEl = document.createElement('div');
+              errorEl.className = 'pizza-form__error';
+              const p = document.createElement('p');
+              p.textContent = 'Pizza must have a name';
+              errorEl.appendChild(p);
+              nameLabel.appendChild(errorEl);
+            } else if (!show && errorEl) {
+              errorEl.remove();
+              errorEl = null;
+            }
+          }
 
           function validateName() {
             const empty = !input.value.trim();
-            errorEl.style.display = empty ? 'block' : 'none';
+            showError(empty);
             return !empty;
           }
 
           input.addEventListener('blur', validateName);
           input.addEventListener('input', () => {
-            if (input.value.trim()) {
-              errorEl.style.display = 'none';
-            }
+            if (input.value.trim()) showError(false);
           });
+          form.appendChild(nameLabel);
 
           const toppingsWrap = document.createElement('div');
           toppingsWrap.className = 'pizza-toppings';
@@ -157,26 +208,27 @@
           form.appendChild(toppingsWrap);
 
           const actions = document.createElement('div');
+          actions.className = 'pizza-form__actions';
           if (isEdit) {
             const saveBtn = document.createElement('button');
             saveBtn.type = 'button';
             saveBtn.className = 'btn btn__ok';
             saveBtn.textContent = 'Save changes';
             saveBtn.addEventListener('click', async () => {
-              if (!validateName()) return;
+              if (!validateName() || !currentPizza) return;
               const payload = {
-                id: pizza.id,
+                id: currentPizza.id,
                 name: input.value.trim(),
                 toppings: selectedToppings
               };
-              const res = await fetch(`/api/pizzas/${pizza.id}`, {
+              const res = await fetch(`/api/pizzas/${currentPizza.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
               });
               if (res.ok) {
                 const updated = await res.json();
-                pizzas = pizzas.map((p) => (p.id === pizza.id ? updated : p));
+                pizzas = pizzas.map((p) => (p.id === currentPizza.id ? updated : p));
                 navigate('/products');
               }
             });
@@ -187,11 +239,12 @@
             deleteBtn.className = 'btn btn__warning';
             deleteBtn.textContent = 'Delete Pizza';
             deleteBtn.addEventListener('click', async () => {
-              const res = await fetch(`/api/pizzas/${pizza.id}`, {
+              if (!currentPizza) return;
+              const res = await fetch(`/api/pizzas/${currentPizza.id}`, {
                 method: 'DELETE'
               });
               if (res.ok) {
-                pizzas = pizzas.filter((p) => p.id !== pizza.id);
+                pizzas = pizzas.filter((p) => p.id !== currentPizza.id);
                 navigate('/products');
               }
             });
@@ -215,34 +268,50 @@
               if (res.ok) {
                 const created = await res.json();
                 pizzas = [...pizzas, created];
-                navigate('/products');
+                navigate(`/products/${created.id}`);
               }
             });
             actions.appendChild(createBtn);
           }
+
           form.appendChild(actions);
-          appEl.appendChild(form);
+          wrap.appendChild(form);
+          appEl.appendChild(wrap);
+
+          Promise.all([
+            isEdit && !currentPizza ? fetchPizzas() : Promise.resolve(),
+            fetchToppings()
+          ]).then(() => {
+            if (seq !== renderSeq) return;
+            if (isEdit && !currentPizza) {
+              currentPizza = pizzas.find((p) => p.id === pizzaId) || null;
+              if (currentPizza) {
+                if (!input.value) input.value = currentPizza.name;
+                selectedToppings = currentPizza.toppings.map((t) => ({ ...t }));
+              }
+            }
+            renderToppings();
+          });
         }
 
         function render() {
+          const seq = ++renderSeq;
           const pathname = window.location.pathname;
+          if (pathname === '/' || pathname === '') {
+            window.history.replaceState(null, '', '/products');
+            return renderList(seq);
+          }
           if (pathname === '/products/new') {
-            return renderForm(null);
+            return renderForm(null, seq);
           }
           const editMatch = pathname.match(/^\/products\/(\d+)$/);
           if (editMatch) {
-            const id = Number(editMatch[1]);
-            const pizza = pizzas.find((p) => p.id === id);
-            if (pizza) return renderForm(pizza);
+            return renderForm(Number(editMatch[1]), seq);
           }
-          return renderList();
+          return renderList(seq);
         }
 
-        // Render initial shell immediately (so navigation links exist right away), then populate after fetch
         render();
-        loadData().then(() => {
-          if (dataLoaded) render();
-        });
       })();
     </script>
   </body>
