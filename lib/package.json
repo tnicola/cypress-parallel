@@ -46,7 +46,7 @@
     "glob-escape": "^0.0.2",
     "is-npm": "^5.0.0",
     "lodash.camelcase": "^4.3.0",
-    "yargs": "15.3.1"
+    "yargs": "18.2.1"
   },
   "peerDependencies": {
     "cypress-multi-reporters": "^2.0.5"
