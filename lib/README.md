@@ -93,6 +93,7 @@ cypress-parallel -s cy:run -t 2 --spec path/to/spec1.cy.js path/to/spec2.cy.js
 | --startDelay          |       | Delay in ms between starting workers; thread 1 starts immediately (default: `2000`) | number          |
 | --resultsDir          |       | Directory for per-spec JSON results (defaults to a cleaned temp dir)                | string          |
 | --keepResults         |       | Keep generated temporary results and reporter config after run (default: `false`)   | boolean         |
+| --logMode             |       | Output mode for parallel worker logs: `prefix`, `buffer`, or `inherit` (default: `prefix`) | string   |
 | --weightsJson         | -w    | Parallel weights json file                                                          | string          |
 | --reporter            | -r    | Reporter to pass to Cypress                                                         | string          |
 | --reporterOptions     | -o    | Reporter options                                                                    | string          |
@@ -121,6 +122,67 @@ cypress-parallel -s cy:run -t 2 --spec path/to/spec1.cy.js path/to/spec2.cy.js
   ...
 }
 ```
+
+## Guides & FAQ
+
+### Caching `parallel-weights.json` in CI (GitHub Actions)
+
+`cypress-parallel` balances threads using actual spec durations saved in `cypress/parallel-weights.json`. Cache this file between CI runs so new specs fall back to the median duration and slow suites stay balanced:
+
+```yaml
+- uses: actions/cache@v4
+  with:
+    path: cypress/parallel-weights.json
+    key: cypress-parallel-weights-${{ github.ref_name }}
+    restore-keys: |
+      cypress-parallel-weights-
+
+- run: npm run cy:parallel
+```
+
+### Combining JUnit or Mochawesome reports across threads
+
+Because each worker runs Cypress separately, configure your reporter to write unique per-spec/per-thread files (for example with `[hash]` or `$CYPRESS_THREAD`), then merge them after the run:
+
+**Mochawesome:**
+
+```json
+{
+  "scripts": {
+    "cy:parallel": "cypress-parallel -s cy:run -t 4 -r mochawesome -o reportDir=cypress/reports,overwrite=false,html=false,json=true",
+    "report:merge": "mochawesome-merge cypress/reports/*.json > cypress/reports/merged.json && marge cypress/reports/merged.json"
+  }
+}
+```
+
+**JUnit:**
+
+```json
+{
+  "scripts": {
+    "cy:parallel": "cypress-parallel -s cy:run -t 4 -r mocha-junit-reporter -o mochaFile=cypress/results/results-[hash].xml"
+  }
+}
+```
+
+You can also pass a full `cypress-multi-reporters` config file via `-p path/to/config.json`.
+
+### Choosing a log mode (`--logMode`)
+
+- `prefix` *(default)*: Streams worker output live with color-coded `[thread/total]` prefixes on stdout and stderr.
+- `buffer`: Collects each thread's output and prints it grouped under a single `── Thread X/Y (specs...) ──` header when the thread finishes (great for CI logs).
+- `inherit`: Passes worker stdio straight through with no prefixes or buffering.
+
+### Customizing or keeping intermediate results (`--resultsDir`, `--keepResults`)
+
+By default, per-spec JSON results and the generated `multi-reporter-config.json` live in a temporary directory that is automatically deleted after the run so your workspace stays clean.
+
+- Pass `--resultsDir path/to/dir` to write per-spec JSON files to a specific folder (files in a custom `--resultsDir` are kept).
+- Pass `--keepResults` to preserve the generated temp directory and reporter config for debugging.
+
+### `strictMode` and `cypress-cucumber-preprocessor`
+
+When using preprocessors or plugins that emit different spec/result filenames than the discovered file paths, disable `strictMode` (`-m false`) so `cypress-parallel` does not exit with a spec-count mismatch error.
 
 ## Env variables
 
