@@ -1,7 +1,7 @@
 {
   "name": "cypress-parallel",
   "version": "0.16.1",
-  "description": "Reduce up to 40% your Cypress suite execution time parallelizing the test run on the same machine.",
+  "description": "Run Cypress E2E tests in parallel on a single machine (local & CI) — weighted spec splitting, zero Cypress Cloud required.",
   "main": "cli.js",
   "repository": {
     "type": "git",
@@ -9,9 +9,17 @@
   },
   "keywords": [
     "cypress",
+    "cypress-parallel",
     "parallel",
+    "e2e",
+    "testing",
+    "test-runner",
+    "sharding",
+    "ci",
     "local",
-    "sharding"
+    "mocha",
+    "weights",
+    "cli"
   ],
   "author": "Nicola Tommasi",
   "license": "MIT",
