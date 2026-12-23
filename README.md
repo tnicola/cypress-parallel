@@ -47,10 +47,16 @@ In your `package.json` add a new script:
 
 ### With Arguments
 
-Sample:
+Pass extra flags to your Cypress script either with `--` passthrough (recommended — no escaping needed) or with `-a` (quoted arguments are preserved):
 
+```bash
+cypress-parallel -s cy:run -t auto -- --config baseUrl=http://localhost:3000 --env grep="smoke tests"
 ```
--a '\"--config baseUrl=http://localhost:3000\"'
+
+or
+
+```bash
+cypress-parallel -s cy:run -t 2 -a '--config baseUrl=http://localhost:3000'
 ```
 
 ## Launch the new script
@@ -64,34 +70,37 @@ or
 Run with npx (no package installation needed)
 
 ```
-npx cypress-parallel -s cy:run -t 2 -d '<your-cypress-specs-folder>' -a '"<your-cypress-cmd-args>"'
+npx cypress-parallel -s cy:run -t auto -d 'cypress/e2e/**/*.cy.js'
 ```
 
 ## Passing Specs
 
 ```
-cypress-parallel -s cy:run -t 2 -a '\"<your-cypress-cmd-args>\"' --spec path/to/spec1.spec.js path/to/spec2.spec.js
+cypress-parallel -s cy:run -t 2 --spec path/to/spec1.cy.js path/to/spec2.cy.js
 ```
 
 ### Scripts options
 
-| Option            | Alias | Description                        | Type   |
-| ----------------- | ----- | ---------------------------------- | ------ |
-| --help            |       | Show help                          |        |
-| --version         |       | Show version number                |        |
-| --script          | -s    | Your npm Cypress command           | string |
-| --args            | -a    | Your npm Cypress command arguments | string |
-| --threads         | -t    | Number of threads                  | number |
-| --specsDir        | -d    | Cypress specs directory            | string |
-| --spec                |       | Cypress spec file paths                     | array   |
-| --weightsJson         | -w    | Parallel weights json file                  | string  |
-| --reporter            | -r    | Reporter to pass to Cypress                 | string  |
-| --reporterOptions     | -o    | Reporter options                            | string  |
-| --reporterOptionsPath | -p    | Reporter options file path                  | string  |
-| --reporterModulePath  | -n    | Specify the reporter module path            | string  |
-| --bail                | -b    | Exit on first failing thread                | boolean |
-| --verbose             | -v    | Execute with verbose logging                | boolean |
-| --strictMode          | -m    | Add stricter checks after running the tests | boolean |
+| Option                | Alias | Description                                                                         | Type            |
+| --------------------- | ----- | ----------------------------------------------------------------------------------- | --------------- |
+| --help                |       | Show help                                                                           |                 |
+| --version             |       | Show version number                                                                 |                 |
+| --script              | -s    | Your npm Cypress command                                                            | string          |
+| --args                | -a    | Your npm Cypress command arguments (supports quotes; or use `-- <args>`)            | string          |
+| --threads             | -t    | Number of threads, or `auto` to match available CPUs (default: `2`)                 | number / string |
+| --specsDir            | -d    | Specs dir/glob (auto-detects `cypress/e2e/**/*.cy.{js,jsx,ts,tsx}` or `cypress/integration`) | string          |
+| --spec                |       | Cypress spec file paths                                                             | array           |
+| --startDelay          |       | Delay in ms between starting workers; thread 1 starts immediately (default: `2000`) | number          |
+| --resultsDir          |       | Directory for per-spec JSON results (defaults to a cleaned temp dir)                | string          |
+| --keepResults         |       | Keep generated temporary results and reporter config after run (default: `false`)   | boolean         |
+| --weightsJson         | -w    | Parallel weights json file                                                          | string          |
+| --reporter            | -r    | Reporter to pass to Cypress                                                         | string          |
+| --reporterOptions     | -o    | Reporter options                                                                    | string          |
+| --reporterOptionsPath | -p    | Reporter options file path                                                          | string          |
+| --reporterModulePath  | -n    | Specify the reporter module path                                                    | string          |
+| --bail                | -b    | Exit on first failing thread (terminates sibling workers)                           | boolean         |
+| --verbose             | -v    | Execute with verbose logging                                                        | boolean         |
+| --strictMode          | -m    | Add stricter checks after running the tests                                         | boolean         |
 
 **NB**: If you use *cypress-cucumber-preprocessor*, please **disable** the *strictMode* to avoid possible errors:
 
