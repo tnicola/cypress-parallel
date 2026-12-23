@@ -1,3 +1,10 @@
 * text=auto
 
 *.* text eol=lf
+
+*.gif binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
