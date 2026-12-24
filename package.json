@@ -29,7 +29,7 @@
   },
   "homepage": "https://github.com/tnicola/cypress-parallel#readme",
   "dependencies": {
-    "cypress": "^15.21.2",
+    "cypress": "^16.6.0",
     "cypress-multi-reporters": "^2.1.0",
     "cypress-parallel": "file:lib",
     "is-npm": "6.1.0",
