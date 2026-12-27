@@ -1,6 +1,6 @@
 {
   "name": "cypress-parallel",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "description": "Run Cypress E2E tests in parallel on a single machine (local & CI) — weighted spec splitting, zero Cypress Cloud required.",
   "main": "cli.js",
   "repository": {

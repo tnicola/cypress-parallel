@@ -5,6 +5,13 @@ All notable changes to `cypress-parallel` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.17.0](https://github.com/tnicola/cypress-parallel/compare/v0.16.1...v0.17.0) (2026-12-24)
+
+
+### Miscellaneous Chores
+
+* **deps:** ignore ESM-only yargs &gt;= 18 in dependabot ([#251](https://github.com/tnicola/cypress-parallel/issues/251)) ([ca2f6be](https://github.com/tnicola/cypress-parallel/commit/ca2f6befb4643a183063f7fb9aa931b50c31baf8))
+
 ## [Unreleased]
 
 ## [0.16.1] - 2026-12-23
