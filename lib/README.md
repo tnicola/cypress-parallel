@@ -167,6 +167,8 @@ Re-run failed specs:
 | `--logMode`             |       | Output mode for parallel worker logs: `prefix`, `buffer`, or `inherit` (default: `prefix`)     | string          |
 | `--weightsJson`         | `-w`  | Path to the parallel weights JSON file (default: `cypress/parallel-weights.json`; partial runs merge & smooth timings) | string |
 | `--updateWeights`       |       | Update the parallel weights JSON file after the run (use `--no-updateWeights` to disable; default: `true`)     | boolean         |
+| `--shard`               |       | Run a deterministic weighted subset of specs for multi-machine CI (e.g. `1/3`)                                  | string          |
+| `--timeout`             |       | Per-thread timeout watchdog (e.g. `10m`, `300s`, `60000ms`; `0` disables)                                        | string          |
 | `--reporter`            | `-r`  | Reporter to pass to Cypress                                                                    | string          |
 | `--reporterOptions`     | `-o`  | Reporter options (comma-separated `key=value` pairs or flags)                                  | string          |
 | `--reporterOptionsPath` | `-p`  | Path to a `cypress-multi-reporters` config file                                                | string          |
@@ -191,7 +193,7 @@ Re-run failed specs:
 | Local development     | Runs directly on your laptop              | CI-focused                                       |
 | Single-machine CI     | Maximizes CPU cores on one runner         | One spec process per runner by default           |
 | Weighted balancing    | Automatic via `parallel-weights.json`     | Cloud-managed load balancing                     |
-| Multi-machine scaling | Single machine per invocation             | Scales across many machines                      |
+| Multi-machine scaling | Built-in weighted `--shard <index>/<total>` for free CI matrices | Scales across many machines |
 
 Tip: use `cypress-parallel` standalone on local machines and single CI runners, or combine it inside each shard of a multi-machine CI matrix to squeeze full performance out of multi-core runners.
 
@@ -213,6 +215,24 @@ Tip: use `cypress-parallel` standalone on local machines and single CI runners, 
 
 - run: npm run cy:parallel
 ```
+
+### Multi-machine CI sharding (`--shard`)
+
+Combine weighted multi-machine sharding (`--shard <index>/<total>`) with local multi-core parallelism (`-t auto`) to scale across both CI runners and CPU cores with no Cypress Cloud subscription:
+
+```yaml
+strategy:
+  fail-fast: false
+  matrix:
+    shard: [1, 2, 3]
+
+steps:
+  - uses: actions/checkout@v7
+  - run: npm ci
+  - run: npx cypress-parallel -s cy:run -t auto --shard ${{ matrix.shard }}/3 --timeout 10m
+```
+
+Pair this with a cached `cypress/parallel-weights.json` so shards stay balanced by actual spec duration.
 
 ### Combining JUnit or Mochawesome reports across threads
 
