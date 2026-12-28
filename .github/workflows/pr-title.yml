@@ -1,0 +1,30 @@
+name: pr-title
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Conventional Commit PR title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          node -e '
+            const title = process.env.PR_TITLE || "";
+            const pattern = /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9._\/-]+\))?(!)?: .+/;
+            if (!pattern.test(title)) {
+              console.error(`Invalid PR title: "${title}"`);
+              console.error("Expected a Conventional Commit title so release-please can parse releases, e.g.:");
+              console.error("  feat: add --shard option");
+              console.error("  fix(lib): handle Windows paths");
+              console.error("  chore(deps): bump cypress");
+              process.exit(1);
+            }
+            console.log(`Valid Conventional Commit PR title: "${title}"`);
+          '
