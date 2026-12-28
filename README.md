@@ -165,7 +165,8 @@ Re-run failed specs:
 | `--resultsDir`          |       | Directory for per-spec JSON results (defaults to a cleaned temp dir)                           | string          |
 | `--keepResults`         |       | Keep generated temporary results and reporter config after run (default: `false`)              | boolean         |
 | `--logMode`             |       | Output mode for parallel worker logs: `prefix`, `buffer`, or `inherit` (default: `prefix`)     | string          |
-| `--weightsJson`         | `-w`  | Path to the parallel weights JSON file (default: `cypress/parallel-weights.json`)              | string          |
+| `--weightsJson`         | `-w`  | Path to the parallel weights JSON file (default: `cypress/parallel-weights.json`; partial runs merge & smooth timings) | string |
+| `--updateWeights`       |       | Update the parallel weights JSON file after the run (use `--no-updateWeights` to disable; default: `true`)     | boolean         |
 | `--reporter`            | `-r`  | Reporter to pass to Cypress                                                                    | string          |
 | `--reporterOptions`     | `-o`  | Reporter options (comma-separated `key=value` pairs or flags)                                  | string          |
 | `--reporterOptionsPath` | `-p`  | Path to a `cypress-multi-reporters` config file                                                | string          |
