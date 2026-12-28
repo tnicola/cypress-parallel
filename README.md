@@ -169,6 +169,8 @@ Re-run failed specs:
 | `--updateWeights`       |       | Update the parallel weights JSON file after the run (use `--no-updateWeights` to disable; default: `true`)     | boolean         |
 | `--shard`               |       | Run a deterministic weighted subset of specs for multi-machine CI (e.g. `1/3`)                                  | string          |
 | `--timeout`             |       | Per-thread timeout watchdog (e.g. `10m`, `300s`, `60000ms`; `0` disables)                                        | string          |
+| `--group`               |       | Directory or glob pattern(s) of specs that must run sequentially on the same thread (and shard)                  | array           |
+| `--retries`             |       | Number of times to automatically re-run failed or crashed specs (default: `0`)                                   | number          |
 | `--reporter`            | `-r`  | Reporter to pass to Cypress                                                                    | string          |
 | `--reporterOptions`     | `-o`  | Reporter options (comma-separated `key=value` pairs or flags)                                  | string          |
 | `--reporterOptionsPath` | `-p`  | Path to a `cypress-multi-reporters` config file                                                | string          |
@@ -233,6 +235,16 @@ steps:
 ```
 
 Pair this with a cached `cypress/parallel-weights.json` so shards stay balanced by actual spec duration.
+
+### Sequential spec groups (`--group`) & flaky spec retries (`--retries`)
+
+Keep specs that share mutable backend state or fixtures running sequentially on the same worker (and same CI shard) with `--group`, and automatically re-run only failed or crashed specs with `--retries`:
+
+```bash
+cypress-parallel -s cy:run -t auto --group cypress/e2e/billing cypress/e2e/admin --retries 1
+```
+
+Each `--group` pattern accepts a directory path or glob (for example `cypress/e2e/billing/**/*.cy.js`). Only specs that failed or terminated without writing results are retried.
 
 ### Combining JUnit or Mochawesome reports across threads
 
