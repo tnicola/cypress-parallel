@@ -5,6 +5,23 @@ All notable changes to `cypress-parallel` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0](https://github.com/tnicola/cypress-parallel/compare/v0.17.0...v0.18.0) (2026-12-31)
+
+
+### Features
+
+* support comma-separated directories in --specsDir ([#263](https://github.com/tnicola/cypress-parallel/issues/263)) ([f851f01](https://github.com/tnicola/cypress-parallel/commit/f851f01d4121c47d659cffe193ed16c0ed753c04))
+
+
+### Bug Fixes
+
+* don't delete the user's files in --resultsDir ([#262](https://github.com/tnicola/cypress-parallel/issues/262)) ([f13ca11](https://github.com/tnicola/cypress-parallel/commit/f13ca11eed91c74fd1e7dfa7d08e5b23566393c1))
+
+
+### Continuous Integration
+
+* enforce conventional PR titles for release-please ([#260](https://github.com/tnicola/cypress-parallel/issues/260)) ([8f7f0f2](https://github.com/tnicola/cypress-parallel/commit/8f7f0f2986b2214bcb4f404ad5daa5beae7f6bf0))
+
 ## [0.17.0](https://github.com/tnicola/cypress-parallel/compare/v0.16.1...v0.17.0) (2026-12-24)
 
 
