@@ -5,6 +5,27 @@ All notable changes to `cypress-parallel` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0](https://github.com/tnicola/cypress-parallel/compare/v0.17.0...v0.18.0) (2026-12-31)
+
+### Features
+
+* deterministic weighted multi-machine CI sharding (`--shard <index>/<total>`) ([#258](https://github.com/tnicola/cypress-parallel/pull/258), closes [#76](https://github.com/tnicola/cypress-parallel/issues/76))
+* per-thread watchdog timeout (`--timeout <duration>`) with `SIGTERM` → `SIGKILL` escalation ([#258](https://github.com/tnicola/cypress-parallel/pull/258), closes [#213](https://github.com/tnicola/cypress-parallel/issues/213))
+* sequential spec groups (`--group <pattern>`) across threads and shards ([#259](https://github.com/tnicola/cypress-parallel/pull/259), closes [#63](https://github.com/tnicola/cypress-parallel/issues/63))
+* automatic failed/crashed spec retries (`--retries <n>`) ([#259](https://github.com/tnicola/cypress-parallel/pull/259))
+* preserve & EMA-smooth `parallel-weights.json` on partial runs, deterministic sorted output, and `--no-updateWeights` ([#255](https://github.com/tnicola/cypress-parallel/pull/255), closes [#180](https://github.com/tnicola/cypress-parallel/issues/180))
+* support comma-separated directories in `--specsDir` / `-d` ([#263](https://github.com/tnicola/cypress-parallel/pull/263), closes [#160](https://github.com/tnicola/cypress-parallel/issues/160))
+
+### Bug Fixes
+
+* don't delete the user's files in custom `--resultsDir` ([#262](https://github.com/tnicola/cypress-parallel/pull/262))
+* print `test.err.message` by default in `simple-spec.reporter.js`, write `json-stream.reporter.js` atomically on `end`, and skip corrupt/non-JSON files in `collectResults()` ([#255](https://github.com/tnicola/cypress-parallel/pull/255))
+
+### CI & Dependencies
+
+* enforce Conventional Commit PR titles for `release-please` ([#260](https://github.com/tnicola/cypress-parallel/pull/260))
+* bump `glob` to `15.0.12` in `/lib` ([#256](https://github.com/tnicola/cypress-parallel/pull/256)), `cypress` to `16.7.0` ([#257](https://github.com/tnicola/cypress-parallel/pull/257)), and `minimatch` to `11.0.31` ([#264](https://github.com/tnicola/cypress-parallel/pull/264))
+
 ## [0.17.0](https://github.com/tnicola/cypress-parallel/compare/v0.16.1...v0.17.0) (2026-12-24)
 
 
