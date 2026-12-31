@@ -101,6 +101,14 @@ Or pass quoted arguments via `-a`:
 cypress-parallel -s cy:run -t 2 -a '--config baseUrl=http://localhost:3000'
 ```
 
+### Running multiple directories
+
+```bash
+cypress-parallel -s cy:run -d "cypress/e2e/auth,cypress/e2e/shop/checkout"
+```
+
+`-d` searches each directory recursively and runs overlapping specs only once. Commas in glob patterns such as `'cypress/e2e/{auth,shop}/**/*.cy.{js,ts}'` stay part of the pattern. Explicit `--spec` paths take precedence over `-d`.
+
 ### Running specific specs
 
 ```bash
@@ -159,7 +167,7 @@ Re-run failed specs:
 | `--script`              | `-s`  | Your npm/yarn/pnpm/bun Cypress script                                                          | string          |
 | `--args`                | `-a`  | Extra arguments for your Cypress script (supports quotes; or use `-- <args>`)                  | string          |
 | `--threads`             | `-t`  | Number of threads, or `auto` to match available CPUs (default: `2`)                            | number / string |
-| `--specsDir`            | `-d`  | Specs dir/glob (auto-detects `cypress/e2e/**/*.cy.{js,jsx,ts,tsx}` or `cypress/integration`) | string          |
+| `--specsDir`            | `-d`  | Comma-separated directories or a glob (auto-detects `cypress/e2e/**/*.cy.{js,jsx,ts,tsx}` or `cypress/integration`) | string          |
 | `--spec`                |       | List of explicit Cypress spec file paths                                                       | array           |
 | `--startDelay`          |       | Delay in ms between starting workers; thread 1 starts immediately (default: `2000`)            | number          |
 | `--resultsDir`          |       | Directory for per-spec JSON results (defaults to a cleaned temp dir)                           | string          |
